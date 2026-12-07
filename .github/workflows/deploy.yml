@@ -1,0 +1,55 @@
+name: Build & deploy
+
+on:
+  push:
+    branches: [main]
+  # Pull requests are built too, so a post with a wrong `author:` line or an
+  # unconfirmed author fails *before* it can be merged.
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history: needed to work out who posted each file
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # `prebuild` runs scripts/authors.js, which is strict when CI=true:
+      # the build fails if any post's author can't be confirmed by GitHub.
+      - run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # Project site → https://<owner>.github.io/<repo>/
+          # If you use a custom domain or a <owner>.github.io repo, set this to ''.
+          BASE_PATH: /${{ github.event.repository.name }}
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
