@@ -13,16 +13,20 @@
  *
  * With --check (automatic in CI) it exits 1 if a post or an edit is unverified,
  * or if a post's `author:` line names someone other than who actually posted it.
+ *
+ * It also guards fellow profiles (src/content/fellows/<username>.md): every change
+ * to one must come from that GitHub user or a team member, so nobody can change
+ * someone else's name, details or page.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { site, team } from '../src/lib/config.js';
-import { fellows } from '../src/lib/fellows.js';
 import { parse } from '../src/lib/frontmatter.js';
 
 const POSTS_DIR = 'src/content/posts';
+const FELLOWS_DIR = 'src/content/fellows';
 const OUT = 'src/lib/generated/authors.json';
 const ZERO = /^0+$/;
 
@@ -167,17 +171,46 @@ export async function resolveAll(files, ctx, people, touching = commitsTouching)
 				err(file, `says "author: ${data.author}" but was posted by @${login}${person ? ` (${person.name})` : ''}`);
 			}
 		}
-		if (!person) warn(file, `@${login} is not in fellows.js or team (config.js), so the post shows their GitHub username`);
+		if (!person) warn(file, `@${login} has no profile in src/content/fellows/ (or team in config.js), so the post shows their GitHub username`);
 	}
 	return { out, problems };
 }
 
-export function peopleIndex() {
+const mdFiles = (dir) =>
+	fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => path.join(dir, f)) : [];
+
+/** Fellows from their profile files (file name = GitHub username), plus the team. */
+export function peopleIndex(dir = FELLOWS_DIR) {
+	const fellows = mdFiles(dir).map((file) => {
+		const { data } = parse(fs.readFileSync(file, 'utf8'));
+		const github = path.basename(file, '.md');
+		return { role: 'Fellow', ...data, github, name: data.name || github };
+	});
 	return new Map(
-		[...team, ...fellows.map((f) => ({ role: 'Fellow', ...f }))]
+		[...team, ...fellows]
 			.filter((p) => p.github)
 			.map((p) => [p.github.replace(/^@/, '').toLowerCase(), p])
 	);
+}
+
+/** Every commit touching a profile must come from its owner or a team member. */
+export async function checkProfiles(files, ctx, touching = commitsTouching) {
+	const problems = [];
+	const allowedExtra = new Set(team.filter((t) => t.github).map((t) => t.github.replace(/^@/, '').toLowerCase()));
+	for (const file of files) {
+		const owner = path.basename(file, '.md');
+		const shas = touching(file);
+		if (!shas.length) problems.push({ level: 'error', file, msg: 'profile not committed yet' });
+		for (const sha of shas) {
+			const w = await attributeCommit(sha, ctx);
+			if (!w) {
+				problems.push({ level: 'error', file, msg: `changed in commit ${sha.slice(0, 7)} by an account GitHub could not confirm` });
+			} else if (w.login.toLowerCase() !== owner.toLowerCase() && !allowedExtra.has(w.login.toLowerCase())) {
+				problems.push({ level: 'error', file, msg: `@${w.login} changed @${owner}'s profile (commit ${sha.slice(0, 7)}); only the owner or the team may` });
+			}
+		}
+	}
+	return problems;
 }
 
 async function main() {
@@ -209,6 +242,7 @@ async function main() {
 	}
 
 	const { out, problems } = await resolveAll(files, ctx, peopleIndex());
+	problems.push(...(await checkProfiles(mdFiles(FELLOWS_DIR), ctx)));
 	fs.mkdirSync(path.dirname(OUT), { recursive: true });
 	fs.writeFileSync(OUT, JSON.stringify(out, null, '\t') + '\n');
 

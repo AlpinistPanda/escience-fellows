@@ -1,12 +1,14 @@
 <script>
 	import { resolve } from '$app/paths';
 	import { channels } from '#lib/config.js';
+	import { fellowByLogin } from '#lib/fellows.js';
 	import { initials, hue } from '#lib/util.js';
 
 	/** @type {{ post: import('#lib/posts.js').Post, full?: boolean, showChannel?: boolean }} */
 	let { post, full = false, showChannel = false } = $props();
 	const channel = $derived(channels.find((c) => c.id === post.channel));
 	const who = $derived(post.who);
+	const fellow = $derived(who.verified ? fellowByLogin(who.login) : undefined);
 	let avatarFailed = $state(false);
 </script>
 
@@ -20,7 +22,11 @@
 	{/if}
 	<div class="body">
 		<header>
-			<strong>{post.author}</strong>
+			{#if fellow}
+				<a class="name" href={resolve('/fellows/[github]', { github: fellow.github })}>{post.author}</a>
+			{:else}
+				<strong>{post.author}</strong>
+			{/if}
 			{#if post.role}<span class="role">{post.role}</span>{/if}
 			{#if who.verified}
 				<a
@@ -68,7 +74,8 @@
 	}
 	img.avatar { object-fit: cover; background: var(--code-bg); }
 	.avatar.unverified { background: var(--code-bg); color: var(--muted); border: 1px dashed var(--muted); }
-	.verified { font-size: 12px; color: #2e7d32; font-weight: 600; }
+	.verified { font-size: 13px; color: #2e7d32; font-weight: 800; }
+	.name { font-weight: 700; color: var(--fg); }
 	.unverified-tag { font-size: 11px; color: #b26a00; border: 1px solid #b26a0055; border-radius: 4px; padding: 0 5px; cursor: help; }
 	.edited { font-size: 12px; color: var(--muted); font-style: italic; }
 	.body { min-width: 0; flex: 1; }

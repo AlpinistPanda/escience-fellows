@@ -20,7 +20,11 @@
 		A green <b>✓ @username</b> means GitHub confirmed it; <b>⚠ unverified</b> means it couldn't (the site normally
 		refuses to publish those). If someone else later changes a post, it shows <i>edited by @them</i>.
 	</p>
-	<p>Your GitHub username is matched to your name in the Fellows list, so add yourself there.</p>
+	<p>
+		Your GitHub username is matched to your name through your own page in the Fellows list, so create one
+		(<code>src/content/fellows/your-username.md</code>). Only you can edit your page: the site refuses changes
+		to it from anyone else.
+	</p>
 	<h3>Replying</h3>
 	<p>Every post has a thread, stored in the repository's GitHub Discussions. Sign in with GitHub to reply or react. Replies appear instantly — no rebuild needed.</p>
 	<h3>Unread badges</h3>

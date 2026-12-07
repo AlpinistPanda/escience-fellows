@@ -11,7 +11,7 @@ export const site = {
 };
 
 // Programme staff. Posts pushed by these GitHub accounts show this name and role.
-// Fellows go in src/lib/fellows.js.
+// Fellows each have their own page file: src/content/fellows/<github-username>.md
 export const team = [
 	// { github: 'your-github-username', name: 'Your Name', role: 'Coordinator' }
 ];

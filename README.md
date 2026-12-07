@@ -56,8 +56,9 @@ submitted each post file:
 1. the author of the pull request that added it, or
 2. the logged-in account that pushed the commit (from the repository's activity log).
 
-That GitHub username is matched to a name via `github:` in `src/lib/fellows.js` or `team` in
-`src/lib/config.js`, and shown with a green **✓ @username**. Anyone else who later changed the
+That GitHub username is matched to a name via the fellow's profile file
+(`src/content/fellows/<username>.md`) or `team` in `src/lib/config.js`, and shown as
+**Name ✓ @username**. Anyone else who later changed the
 file shows as *edited by @them*.
 
 In CI the check is strict. The build (and therefore the deploy, or the PR check) **fails** if:
@@ -70,6 +71,30 @@ posts show **⚠ unverified** until they're pushed).
 
 To fully close the loop, protect `main` in **Settings → Branches**: block force-pushes, and
 ideally require pull requests. Otherwise someone with write access could rewrite history.
+
+## Fellow pages
+
+Every fellow gets a page at `/fellows/<github-username>`, built from
+`src/content/fellows/<github-username>.md`:
+
+```md
+---
+name: Jane Doe
+institution: Leiden University
+location: Leiden
+field: Bioinformatics
+website: https://example.org
+orcid: 0000-0000-0000-0000
+linkedin: https://www.linkedin.com/in/…
+project: Title of my fellowship project
+---
+## About
+Free-form Markdown…
+```
+
+The file name must be your GitHub username. The build fails if anyone other than that user
+(or someone in `team`) creates or edits the file, so nobody can change another fellow's
+name or page. The page also lists the fellow's verified posts.
 
 ## Why no real-time chat?
 
