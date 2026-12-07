@@ -34,3 +34,17 @@ export const giscus = {
 	category: 'Announcements',
 	categoryId: 'DIC_kwDOWKHJ4s4DM4jk'
 };
+
+// Facts about the programme shown on the landing page (source: the official
+// programme page, https://www.esciencecenter.nl/fellowship-programme/).
+export const programme = {
+	url: 'https://www.esciencecenter.nl/fellowship-programme/',
+	round: '2026–2027',
+	callName: 'Research Software Sustainability Fellows',
+	fellows: 20,
+	months: 12,
+	since: 2022,
+	cohorts: ['2022–2023', '2023–2024', '2024–2025', '2026–2027'],
+	funder: 'Open Science NL',
+	funderProgramme: 'Research Software Sustainability Programme'
+};

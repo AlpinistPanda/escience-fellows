@@ -13,7 +13,7 @@
 	const template = `---\ntitle: My update\ndate: ${today}\nchannel: general\ntags: []\n---\nWrite your update here in **Markdown**.\n`;
 	const newPostUrl = `https://github.com/${site.repo}/new/${site.branch}/src/content/posts?filename=${today}-my-update.md&value=${encodeURIComponent(template)}`;
 
-	const current = $derived(page.params.channel ?? (page.route.id === '/' ? 'all' : null));
+	const current = $derived(page.params.channel ?? (page.route.id === '/updates' ? 'all' : null));
 
 	$effect(() => {
 		if (current) markSeen(current, posts);
@@ -29,10 +29,13 @@
 		</a>
 
 		<nav>
-			<a class="item" class:active={current === 'all'} href={resolve('/')}>
+			<a class="item" class:active={page.route.id === '/'} href={resolve('/')}>
+				<span class="icon">⌂</span> Home
+			</a>
+			<a class="item" class:active={current === 'all'} href={resolve('/updates')}>
 				<span class="icon">≡</span> All updates
 			</a>
-			<a class="item" class:active={page.route.id === '/fellows'} href={resolve('/fellows')}>
+			<a class="item" class:active={page.route.id?.startsWith('/fellows')} href={resolve('/fellows')}>
 				<span class="icon">👥</span> Fellows
 			</a>
 			<a class="item" class:active={page.route.id === '/about'} href={resolve('/about')}>
@@ -117,8 +120,9 @@
 		aside.open { transform: none; }
 		.scrim { display: block; position: fixed; inset: 0; background: #0006; z-index: 10; border: 0; }
 		.menu {
-			display: block; position: absolute; top: 12px; left: 10px; z-index: 5;
-			background: none; border: 0; font-size: 20px; color: var(--fg); cursor: pointer;
+			display: block; position: fixed; top: 10px; left: 8px; z-index: 5;
+			background: var(--bg); border: 1px solid var(--line); border-radius: 8px; width: 34px; height: 34px;
+			font-size: 18px; color: var(--fg); cursor: pointer;
 		}
 	}
 </style>
