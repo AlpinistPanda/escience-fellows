@@ -30,7 +30,7 @@ export const channels = [
 // Leave repoId empty to hide threads.
 export const giscus = {
 	repo: 'AlpinistPanda/escience-fellows',
-	repoId: '',
+	repoId: 'R_kgDOWKHJ4g',
 	category: 'Announcements',
-	categoryId: ''
+	categoryId: 'DIC_kwDOWKHJ4s4DM4jk'
 };
