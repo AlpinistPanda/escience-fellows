@@ -27,7 +27,6 @@
 	<section class="hero">
 		<div class="dots" aria-hidden="true"></div>
 		<div class="inner">
-			<div class="eyebrow">Netherlands eScience Center · Fellowship Programme {programme.round}</div>
 			<h1>Championing open &amp; sustainable <span>research software</span></h1>
 			<p class="lead">
 				{programme.fellows} {programme.callName} from across Dutch academia, each spending
@@ -170,11 +169,7 @@
 		mask-image: linear-gradient(90deg, transparent 30%, #000);
 	}
 	.inner { position: relative; max-width: 780px; }
-	.eyebrow {
-		display: inline-block; font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 20px;
-		background: #ffffff1f; border: 1px solid #ffffff33;
-	}
-	h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.08; margin: 18px 0 16px; letter-spacing: -0.02em; }
+	h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.08; margin: 0 0 16px; letter-spacing: -0.02em; }
 	h1 span { color: var(--accent); }
 	.lead { font-size: clamp(16px, 1.6vw, 19px); line-height: 1.6; color: #e3f1f2; max-width: 640px; margin: 0; }
 	.ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
